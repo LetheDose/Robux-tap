@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Robux Tap</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0b0d14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Robux Tap" />
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --surface: rgba(255, 255, 255, 0.05);
+      --surface-hover: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f3f5fa;
+      --text-muted: #98a2b8;
+      --accent: #22c55e;
+      --accent-glow: rgba(34, 197, 94, 0.35);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --coin-bg: radial-gradient(circle at 30% 30%, #34d399, #059669 70%, #047857);
+    }
+    body.light {
+      --bg: #f4f6fb;
+      --surface: rgba(255, 255, 255, 0.85);
+      --surface-hover: rgba(255, 255, 255, 1);
+      --border: rgba(15, 23, 42, 0.1);
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #16a34a;
+      --accent-glow: rgba(22, 163, 74, 0.25);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --coin-bg: radial-gradient(circle at 30% 30%, #4ade80, #16a34a 70%, #15803d);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; transition: background 0.3s ease, color 0.3s ease; }
+    .app { width: 100%; max-width: 430px; min-height: 100vh; display: flex; flex-direction: column; padding: 16px 16px 96px; position: relative; overflow-x: hidden; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .brand { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .brand-badge { background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+    .controls { display: flex; gap: 8px; }
+    .icon-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 7px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .balance-card { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 20px; text-align: center; box-shadow: var(--shadow); margin-bottom: 20px; }
+    .balance-label { font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+    .balance-value { font-size: 38px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .balance-sub { margin-top: 8px; font-size: 12px; color: var(--text-muted); display: flex; justify-content: center; gap: 14px; }
+    .view { display: none; flex: 1; flex-direction: column; }
+    .view.active { display: flex; }
+    .tap-area { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 290px; }
+    .coin { width: 220px; height: 220px; border-radius: 50%; background: var(--coin-bg); border: 6px solid rgba(255,255,255,0.22); box-shadow: 0 20px 50px var(--accent-glow), inset 0 6px 14px rgba(255,255,255,0.35); display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; transition: transform 0.08s ease; }
+    .coin:active { transform: scale(0.93); }
+    .coin-symbol { font-size: 74px; font-weight: 900; color: #fff; text-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+    .float-num { position: fixed; font-size: 24px; font-weight: 800; color: var(--accent); pointer-events: none; animation: floatUp 0.75s ease-out forwards; z-index: 99; }
+    @keyframes floatUp { 0% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -70px) scale(1.25); } }
+    .section-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+    .shop-list { display: flex; flex-direction: column; gap: 10px; }
+    .shop-item { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .shop-info h4 { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+    .shop-info p { font-size: 12px; color: var(--text-muted); }
+    .buy-btn { background: var(--accent); color: #fff; border: none; border-radius: 12px; padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .buy-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .profile-card { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .stat-row { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .stat-row:last-of-type { border-bottom: none; padding-bottom: 0; }
+    .stat-label { color: var(--text-muted); }
+    .stat-val { font-weight: 700; }
+    .withdraw-btn { width: 100%; margin-top: 8px; padding: 14px; border-radius: 14px; border: none; background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .bottom-nav { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 398px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 6px; display: flex; gap: 6px; backdrop-filter: blur(18px); box-shadow: var(--shadow); z-index: 50; }
+    .nav-btn { flex: 1; background: transparent; border: none; color: var(--text-muted); padding: 10px 8px; border-radius: 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .nav-btn.active { background: var(--accent); color: #fff; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 340px; background: var(--bg); border: 1px solid var(--border); border-radius: 22px; padding: 22px; text-align: center; }
+    .modal h3 { font-size: 18px; margin-bottom: 8px; }
+    .modal p { font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px; }
+    .modal button { width: 100%; padding: 12px; border-radius: 12px; border: none; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span>Robux Tap</span><span class="brand-badge">R$</span></div>
+      <div class="controls">
+        <button class="icon-btn" id="langBtn">RU</button>
+        <button class="icon-btn" id="themeBtn">🌙</button>
+      </div>
+    </header>
+    <section class="balance-card">
+      <div class="balance-label" data-i18n="balanceLabel">Ваш баланс</div>
+      <div class="balance-value"><span id="balance">0</span><span style="font-size:24px;color:var(--accent);">R$</span></div>
+      <div class="balance-sub"><span id="perTapText">+1 R$ / тап</span><span id="perSecText">+0 R$ / сек</span></div>
+    </section>
+    <main class="view active" id="view-tap"><div class="tap-area"><div class="coin" id="coin"><div class="coin-symbol">R$</div></div></div></main>
+    <section class="view" id="view-shop"><div class="section-title" data-i18n="shopTitle">Магазин улучшений</div><div class="shop-list" id="shopList"></div></section>
+    <section class="view" id="view-profile">
+      <div class="section-title" data-i18n="profileTitle">Профиль игрока</div>
+      <div class="profile-card">
+        <div class="stat-row"><span class="stat-label" data-i18n="timePlayed">Время в игре</span><span class="stat-val" id="timeVal">00:00:00</span></div>
+        <div class="stat-row"><span class="stat-label" data-i18n="totalTaps">Всего тапов</span><span class="stat-val" id="tapsVal">0</span></div>
+        <div class="stat-row"><span class="stat-label" data-i18n="totalEarned">Всего заработано</span><span class="stat-val" id="earnedVal">0 R$</span></div>
+        <div class="stat-row"><span class="stat-label" data-i18n="rankLabel">Ранг</span><span class="stat-val" id="rankVal">Новичок</span></div>
+        <button class="withdraw-btn" id="withdrawBtn" data-i18n="withdrawBtn">Вывести (DEMO)</button>
+      </div>
+    </section>
+  </div>
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="tap" data-i18n="navTap">Тап</button>
+    <button class="nav-btn" data-view="shop" data-i18n="navShop">Магазин</button>
+    <button class="nav-btn" data-view="profile" data-i18n="navProfile">Профиль</button>
+  </nav>
+  <div class="modal-backdrop" id="modal">
+    <div class="modal"><h3 id="modalTitle">Демо-вывод</h3><p id="modalText">Это демонстрационная версия.</p><button id="modalClose">OK</button></div>
+  </div>
+  <script>
+    const SAVE_KEY = 'robux_tap_save_v1';
+    const i18n = {
+      ru: {
+        balanceLabel: 'Ваш баланс', shopTitle: 'Магазин улучшений', profileTitle: 'Профиль игрока',
+        timePlayed: 'Время в игре', totalTaps: 'Всего тапов', totalEarned: 'Всего заработано',
+        rankLabel: 'Ранг', withdrawBtn: 'Вывести (DEMO)', navTap: 'Тап', navShop: 'Магазин', navProfile: 'Профиль',
+        perTap: 'тап', perSec: 'сек', lvl: 'Ур.', modalTitle: 'Демо-вывод (Fake)',
+        modalText: 'Заявка на вывод {amount} R$ принята в демо-режиме. Реальные Robux не выводятся.',
+        ranks: ['Новичок', 'Игрок', 'Фармер', 'Магнат', 'Легенда'],
+        upgrades: [
+          { id: 'tap1', name: 'Двойной тап', desc: '+1 R$ за каждый тап', type: 'tap', power: 1, baseCost: 25 },
+          { id: 'tap2', name: 'Золотой палец', desc: '+5 R$ за каждый тап', type: 'tap', power: 5, baseCost: 150 },
+          { id: 'auto1', name: 'Мини-бот', desc: '+1 R$ в секунду', type: 'auto', power: 1, baseCost: 50 },
+          { id: 'auto2', name: 'Ферма Robux', desc: '+5 R$ в секунду', type: 'auto', power: 5, baseCost: 300 }
+        ]
+      },
+      en: {
+        balanceLabel: 'Your Balance', shopTitle: 'Upgrades Shop', profileTitle: 'Player Profile',
+        timePlayed: 'Time Played', totalTaps: 'Total Taps', totalEarned: 'Total Earned',
+        rankLabel: 'Rank', withdrawBtn: 'Withdraw (DEMO)', navTap: 'Tap', navShop: 'Shop', navProfile: 'Profile',
+        perTap: 'tap', perSec: 'sec', lvl: 'Lv.', modalTitle: 'Demo Withdraw (Fake)',
+        modalText: 'Demo withdrawal request for {amount} R$ submitted. No real Robux are sent.',
+        ranks: ['Rookie', 'Player', 'Farmer', 'Tycoon', 'Legend'],
+        upgrades: [
+          { id: 'tap1', name: 'Double Tap', desc: '+1 R$ per tap', type: 'tap', power: 1, baseCost: 25 },
+          { id: 'tap2', name: 'Golden Finger', desc: '+5 R$ per tap', type: 'tap', power: 5, baseCost: 150 },
+          { id: 'auto1', name: 'Mini Bot', desc: '+1 R$ per second', type: 'auto', power: 1, baseCost: 50 },
+          { id: 'auto2', name: 'Robux Farm', desc: '+5 R$ per second', type: 'auto', power: 5, baseCost: 300 }
+        ]
+      }
+    };
+    let state = JSON.parse(localStorage.getItem(SAVE_KEY)) || { balance: 0, totalEarned: 0, totalTaps: 0, perTap: 1, perSec: 0, seconds: 0, lang: 'ru', theme: 'dark', levels: {} };
+    const save = () => localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    const formatTime = s => [Math.floor(s/3600), Math.floor((s%3600)/60), s%60].map(v => String(v).padStart(2,'0')).join(':');
+    const getRank = () => { const r = i18n[state.lang].ranks; return state.totalEarned>=5000?r[4]:state.totalEarned>=1500?r[3]:state.totalEarned>=500?r[2]:state.totalEarned>=100?r[1]:r[0]; };
+    const getCost = u => Math.floor(u.baseCost * Math.pow(1.45, state.levels[u.id] || 0));
+    function render() {
+      const t = i18n[state.lang];
+      document.body.classList.toggle('light', state.theme === 'light');
+      document.getElementById('themeBtn').textContent = state.theme === 'light' ? '☀️' : '🌙';
+      document.getElementById('langBtn').textContent = state.lang.toUpperCase();
+      document.querySelectorAll('[data-i18n]').forEach(el => { if (t[el.dataset.i18n]) el.textContent = t[el.dataset.i18n]; });
+      document.getElementById('balance').textContent = Math.floor(state.balance);
+      document.getElementById('perTapText').textContent = `+${state.perTap} R$ / ${t.perTap}`;
+      document.getElementById('perSecText').textContent = `+${state.perSec} R$ / ${t.perSec}`;
+      document.getElementById('timeVal').textContent = formatTime(state.seconds);
+      document.getElementById('tapsVal').textContent = state.totalTaps;
+      document.getElementById('earnedVal').textContent = `${Math.floor(state.totalEarned)} R$`;
+      document.getElementById('rankVal').textContent = getRank();
+      const shopList = document.getElementById('shopList'); shopList.innerHTML = '';
+      t.upgrades.forEach(u => {
+        const lvl = state.levels[u.id] || 0, cost = getCost(u);
+        const item = document.createElement('div'); item.className = 'shop-item';
+        item.innerHTML = `<div class="shop-info"><h4>${u.name} <span style="color:var(--text-muted);font-weight:500;">${t.lvl} ${lvl}</span></h4><p>${u.desc}</p></div><button class="buy-btn" ${state.balance<cost?'disabled':''}>${cost} R$</button>`;
+        item.querySelector('button').onclick = () => { if (state.balance < cost) return; state.balance -= cost; state.levels[u.id] = lvl + 1; if (u.type==='tap') state.perTap += u.power; else state.perSec += u.power; save(); render(); };
+        shopList.appendChild(item);
+      });
+    }
+    document.getElementById('coin').onclick = e => {
+      state.balance += state.perTap; state.totalEarned += state.perTap; state.totalTaps += 1;
+      const el = document.createElement('div'); el.className = 'float-num'; el.textContent = `+${state.perTap}`;
+      el.style.left = `${e.clientX}px`; el.style.top = `${e.clientY}px`; document.body.appendChild(el);
+      setTimeout(() => el.remove(), 750); save(); render();
+    };
+    document.getElementById('themeBtn').onclick = () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; save(); render(); };
+    document.getElementById('langBtn').onclick = () => { state.lang = state.lang === 'ru' ? 'en' : 'ru'; save(); render(); };
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.onclick = () => {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      btn.classList.add('active'); document.getElementById(`view-${btn.dataset.view}`).classList.add('active');
+    });
+    const modal = document.getElementById('modal');
+    document.getElementById('withdrawBtn').onclick = () => {
+      const t = i18n[state.lang];
+      document.getElementById('modalTitle').textContent = t.modalTitle;
+      document.getElementById('modalText').textContent = t.modalText.replace('{amount}', Math.floor(state.balance));
+      modal.classList.add('open');
+    };
+    document.getElementById('modalClose').onclick = () => modal.classList.remove('open');
+    setInterval(() => { state.seconds += 1; if (state.perSec > 0) { state.balance += state.perSec; state.totalEarned += state.perSec; } save(); render(); }, 1000);
+    if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    render();
+  </script>
+</body>
+</html>

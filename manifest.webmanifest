@@ -1,0 +1,10 @@
+{
+  "name": "Robux Tap",
+  "short_name": "RobuxTap",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0d14",
+  "theme_color": "#0b0d14"
+}
